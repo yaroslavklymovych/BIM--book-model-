@@ -1,7 +1,7 @@
 import getpass, string
 
 alphabet = string.ascii_lowercase + " "
-text = getpass.getpass("A friend enters text (so the player ca't see it): ").lower()
+text = getpass.getpass("A friend enters text (so the player can't see it): ").lower()
 text = "".join(c for c in text if c in alphabet)
 
 shown = ""
