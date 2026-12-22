@@ -10,8 +10,9 @@ trained on a public-domain book from Project Gutenberg. Works on words or on let
 - **Evaluation statistics** for n = 1..4: cross-entropy, perplexity, mean squared error,
   accuracy and timings.
 - **Text generation** with a temperature parameter (used for step 3).
-
-Plotting perplexity against n (step 4) is not included yet.
+- **Mode comparison & plotting (step 4):** side-by-side evaluation of `word` vs `char`
+  models across `n`, with normalized bits-per-character (`BPC`) and optional matplotlib
+  charts via `compare_modes.py`.
 
 ## Files
 
@@ -19,6 +20,7 @@ Plotting perplexity against n (step 4) is not included yet.
 |---|---|
 | `book_data.py` | Downloads and cleans the book, tokenizes it, splits train/test, builds the vocabulary, provides the PyTorch `Dataset` and `DataLoader`s. |
 | `ngram_model.py` | The n-gram model, evaluation metrics, text generation and the command-line runner. |
+| `compare_modes.py` | Side-by-side comparison of `word` vs `char` modes (metrics, normalized BPC, generation samples, and comparison plots). |
 | `requirements.txt` | Python dependencies. |
 
 ## Requirements
@@ -74,6 +76,13 @@ pip install matplotlib
    python ngram_model.py --book alice --mode char --max-n 4
    ```
 
+5. Compare `word` vs `char` modes side-by-side (add `--generate` for sample outputs and `--plot` to save `comparison_<book>.png`):
+
+   ```bash
+   python compare_modes.py --book alice --max-n 4
+   python compare_modes.py --book alice --max-n 4 --generate --plot
+   ```
+
 ## Command-line options
 
 | Option | Default | Description |
@@ -92,6 +101,18 @@ Example with another book:
 ```bash
 python ngram_model.py --book moby_dick --mode word --max-n 4
 ```
+
+### `compare_modes.py` options
+
+`compare_modes.py` accepts `--book`, `--max-n`, and `--batch-size` (same defaults as `ngram_model.py`), plus:
+
+| Option | Default | Description |
+|---|---|---|
+| `--data-dir` | `data` (next to script) | Directory for cached book files. |
+| `--generate` | off | Print generated text samples at T = 0.5, 1.0, 2.0 for both modes (`n >= 2`). |
+| `--plot [PATH]` | off | Save a 2×2 comparison chart (perplexity, BPC, accuracy, runtime) to PNG; defaults to `comparison_<book>.png`. |
+
+In addition to the standard table columns, the comparison table reports `gap` (`PPL test / PPL train`, an overfitting indicator) and `BPC (b/ch)` (bits per character, estimated as `CE_word / avg_chars_per_token` for `word` mode so both tokenizations can be compared on the same scale).
 
 ## Reading the output
 
